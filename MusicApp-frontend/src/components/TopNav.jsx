@@ -1,18 +1,22 @@
-import {useState, useEffect, useRef} from "react";
+import {useState, useEffect} from "react";
 import {NavLink, useNavigate} from 'react-router-dom';
 import '../css/styles.css';
 import AuthModal from "./AuthModal.jsx";
 import axios from "axios";
 
+const getSavedUser = () => {
+    const savedUser = localStorage.getItem('userData');
+    return savedUser ? JSON.parse(savedUser) : null;
+};
+
 function TopNav() {
     const [modal, setModal] = useState(false);
     const [type, setType] = useState("signin");
-    const [user, setUser] = useState(null);
+    const [user, setUser] = useState(getSavedUser);
     const navigate = useNavigate();
     const [query, setQuery] = useState("");
     const [results, setResults] = useState(null);
     const [open, setOpen] = useState(false);
-    const timer = useRef(null);
 
     const toggle = () => setModal(!modal);
 
@@ -22,17 +26,9 @@ function TopNav() {
     };
 
     useEffect(() => {
-        const token = localStorage.getItem('authToken');
-        const savedUser = localStorage.getItem('userData');
-        if (token && savedUser) {
-            setUser(JSON.parse(savedUser));
-        }
-    }, []);
+        if (!query.trim()) return;
 
-    useEffect(() => {
-        if (!query.trim()) { setResults(null); setOpen(false); return; }
-        clearTimeout(timer.current);
-        timer.current = setTimeout(async () => {
+        const searchTimer = setTimeout(async () => {
             try {
                 const res = await axios.get(`http://127.0.0.1:8000/MusicApp/api/search/?q=${query}`);
                 setResults(res.data);
@@ -41,8 +37,18 @@ function TopNav() {
                 console.error("Erro na pesquisa", e);
             }
         }, 300);
-        return () => clearTimeout(timer.current);
+
+        return () => clearTimeout(searchTimer);
     }, [query]);
+
+    const handleSearchChange = (event) => {
+        const value = event.target.value;
+        setQuery(value);
+        if (!value.trim()) {
+            setResults(null);
+            setOpen(false);
+        }
+    };
 
     const goTo = (path) => {
         setOpen(false);
@@ -120,7 +126,7 @@ function TopNav() {
         type="text"
         className="search-bar"
         value={query}
-        onChange={e => setQuery(e.target.value)}
+        onChange={handleSearchChange}
         onBlur={() => setTimeout(() => setOpen(false), 150)}
         placeholder="Pesquisar..."
     />

@@ -32,7 +32,7 @@ export default function AllAlbums() {
                 setFavAlbums(res.data.albuns_preferidos.map(a => a.id));
             }).catch(() => {});
         }
-    }, []);
+    }, [isLoggedIn]);
 
     const handleAlbumClick = (albumId) => {
         navigate(`/albums/${albumId}/tracks`);

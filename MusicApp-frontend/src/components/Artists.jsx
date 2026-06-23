@@ -24,7 +24,7 @@ function Artists() {
                 setFavArtists(res.data.fav_artists.map(a => a.id));
             }).catch(() => {});
         }
-    }, []);
+    }, [isLoggedIn]);
 
     const toggleFavArtist = async (e, artistId) => {
         e.stopPropagation();

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 
 function AnalyzeComments() {
@@ -6,9 +6,9 @@ function AnalyzeComments() {
     const [loading, setLoading] = useState(true);
     const token = localStorage.getItem('authToken');
 
-    const getAuthHeader = () => ({
+    const getAuthHeader = useCallback(() => ({
         'Authorization': `Token ${token}`
-    });
+    }), [token]);
 
     useEffect(() => {
         // Fetch all comments
@@ -23,7 +23,7 @@ function AnalyzeComments() {
                 console.error(err);
                 setLoading(false);
             });
-    }, []);
+    }, [getAuthHeader]);
 
     const handleDeleteComentario = async (comentarioId) => {
         if (window.confirm('Delete this comment?')) {

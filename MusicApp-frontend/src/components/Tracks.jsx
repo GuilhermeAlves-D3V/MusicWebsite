@@ -5,6 +5,17 @@ import TopNav from "./TopNav.jsx";
 import '../css/styles.css';
 import {getAuthHeader} from "../utils/auth.js";
 
+const StarRating = ({ value, onChange }) => (
+    <div style={{ display: 'flex', gap: '6px', margin: '6px 0' }}>
+        {[1, 2, 3, 4, 5].map(star => (
+            <span key={star} onClick={() => onChange && onChange(star)} style={{
+                fontSize: '22px', cursor: onChange ? 'pointer' : 'default',
+                color: star <= value ? '#d4a574' : '#555', transition: 'color 0.2s'
+            }}>&#9733;</span>
+        ))}
+    </div>
+);
+
 function Tracks() {
     const {albumId} = useParams();
     const navigate = useNavigate();
@@ -41,7 +52,7 @@ function Tracks() {
                 .then(res => setFavMusic(res.data.musicas_preferidas.map(m => m.id)))
                 .catch(() => {});
         }
-    }, [albumId]);
+    }, [albumId, isLoggedIn]);
 
     const handlePlay = (trackId) => {
         if (previewUrls[trackId]) return;
@@ -113,17 +124,6 @@ function Tracks() {
         await axios.delete(`http://127.0.0.1:8000/MusicApp/api/avaliacoes/${avaliacaoId}/`, { headers: getAuthHeader() });
         setAvaliacoesMap(prev => ({...prev, [trackId]: prev[trackId].filter(a => a.id !== avaliacaoId)}));
     };
-
-    const StarRating = ({ value, onChange }) => (
-        <div style={{ display: 'flex', gap: '6px', margin: '6px 0' }}>
-            {[1, 2, 3, 4, 5].map(star => (
-                <span key={star} onClick={() => onChange && onChange(star)} style={{
-                    fontSize: '22px', cursor: onChange ? 'pointer' : 'default',
-                    color: star <= value ? '#d4a574' : '#555', transition: 'color 0.2s'
-                }}>★</span>
-            ))}
-        </div>
-    );
 
     const formatDate = (dateString) => new Date(dateString).toLocaleDateString('pt-PT', {
         year: 'numeric', month: 'long', day: 'numeric'

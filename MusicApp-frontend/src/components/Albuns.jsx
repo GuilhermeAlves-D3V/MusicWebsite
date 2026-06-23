@@ -5,6 +5,23 @@ import axios from "axios";
 import '../css/styles.css';
 import {getAuthHeader} from "../utils/auth.js";
 
+const StarRating = ({ value, onChange }) => (
+    <div style={{ display: 'flex', gap: '8px', margin: '10px 0' }}>
+        {[1, 2, 3, 4, 5].map(star => (
+            <span
+                key={star}
+                onClick={() => onChange && onChange(star)}
+                style={{
+                    fontSize: '28px',
+                    cursor: onChange ? 'pointer' : 'default',
+                    color: star <= value ? '#d4a574' : '#555',
+                    transition: 'color 0.2s'
+                }}
+            >&#9733;</span>
+        ))}
+    </div>
+);
+
 function Albuns() {
     const {artistId} = useParams();
     const navigate = useNavigate();
@@ -48,7 +65,7 @@ function Albuns() {
                     setFavAlbums(res.data.albuns_preferidos.map(a => a.id));
                 }).catch(() => {});
         }
-    }, [artistId]);
+    }, [artistId, isLoggedIn]);
 
     const handleAlbumClick = (album) => {
         setSelectedAlbum(album);
@@ -143,23 +160,6 @@ function Albuns() {
         const date = new Date(dateString);
         return date.toLocaleDateString('pt-PT', { year: 'numeric', month: 'long', day: 'numeric' });
     };
-
-    const StarRating = ({ value, onChange }) => (
-        <div style={{ display: 'flex', gap: '8px', margin: '10px 0' }}>
-            {[1, 2, 3, 4, 5].map(star => (
-                <span
-                    key={star}
-                    onClick={() => onChange && onChange(star)}
-                    style={{
-                        fontSize: '28px',
-                        cursor: onChange ? 'pointer' : 'default',
-                        color: star <= value ? '#d4a574' : '#555',
-                        transition: 'color 0.2s'
-                    }}
-                >★</span>
-            ))}
-        </div>
-    );
 
     return (
         <>

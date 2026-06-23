@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 
 function AddConcerto() {
@@ -19,26 +19,25 @@ function AddConcerto() {
         'Authorization': `Token ${token}`
     });
 
+    const loadArtists = useCallback(() => {
+        axios.get('http://127.0.0.1:8000/MusicApp/api/artists/')
+            .then(res => setArtists(res.data))
+            .catch(err => console.error(err));
+    }, []);
+
+    const loadConcertos = useCallback(() => {
+        axios.get('http://127.0.0.1:8000/MusicApp/api/concertos/')
+            .then(res => {
+                setConcertos(res.data);
+            })
+            .catch(err => console.error(err));
+    }, []);
+
     // Load artists and concertos on mount
     useEffect(() => {
         loadArtists();
         loadConcertos();
-    }, []);
-
-    const loadArtists = () => {
-        axios.get('http://127.0.0.1:8000/MusicApp/api/artists/')
-            .then(res => setArtists(res.data))
-            .catch(err => console.error(err));
-    };
-
-    const loadConcertos = () => {
-        axios.get('http://127.0.0.1:8000/MusicApp/api/concertos/')
-            .then(res => {
-                console.log('Concertos loaded:', res.data);
-                setConcertos(res.data);
-            })
-            .catch(err => console.error(err));
-    };
+    }, [loadArtists, loadConcertos]);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -98,8 +97,6 @@ function AddConcerto() {
     };
 
     const handleEdit = (concerto) => {
-        console.log('Editing concerto:', concerto);
-
         // Handle both cases: artista as object or as ID
         const artistaId = typeof concerto.artista === 'object'
             ? concerto.artista.id

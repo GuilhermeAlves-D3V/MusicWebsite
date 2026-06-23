@@ -25,7 +25,7 @@ function ImportFromDeezer({getAuthHeader}) {
             const res = await axios.get(`http://127.0.0.1:8000/MusicApp/api/deezer_search/?q=${searchQuery}`);
             setSearchResults(res.data.data || []);
             setMessage('');
-        } catch (err) {
+        } catch {
             setMessage('Search failed');
         }
         setLoading(false);
@@ -39,7 +39,7 @@ function ImportFromDeezer({getAuthHeader}) {
             setAlbums(res.data.data || []);
             setStep(2);
             setMessage('');
-        } catch (err) {
+        } catch {
             setMessage('Failed to get albums');
         }
         setLoading(false);
@@ -73,7 +73,7 @@ function ImportFromDeezer({getAuthHeader}) {
             setSelectedTracks(allTracks.map(t => t.id));
             setStep(3);
             setMessage('');
-        } catch (err) {
+        } catch {
             setMessage('Failed to get tracks');
         }
         setLoading(false);

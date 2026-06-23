@@ -7,26 +7,25 @@ import TopNav from "./TopNav.jsx";
 import {API_BASE_URL} from "../constants/config.js";
 import {getAuthHeader} from "../utils/auth.js";
 
+const getSavedUser = () => {
+    const savedUser = localStorage.getItem('userData');
+    return savedUser ? JSON.parse(savedUser) : null;
+};
+
 function UserProfile() {
-    const [user, setUser] = useState(null);
+    const token = localStorage.getItem('authToken');
+    const [user] = useState(getSavedUser);
     const [perfil, setPerfil] = useState(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
+    const [loading, setLoading] = useState(() => !!localStorage.getItem('authToken'));
+    const [error, setError] = useState(() => token ? "" : "Not logged in");
     const [modalOpen, setModalOpen] = useState(false);
     const navigate = useNavigate();
 
     useEffect(() => {
-        const token = localStorage.getItem('authToken');
-        const savedUser = localStorage.getItem('userData');
-
         if (!token) {
-            setError("Not logged in");
-            setLoading(false);
-            setTimeout(() => navigate('/'), 2000);
-            return;
+            const redirectTimer = setTimeout(() => navigate('/'), 2000);
+            return () => clearTimeout(redirectTimer);
         }
-
-        if (savedUser) setUser(JSON.parse(savedUser));
 
         axios.get('http://127.0.0.1:8000/MusicApp/api/perfil/', {
             headers: getAuthHeader()
@@ -38,7 +37,7 @@ function UserProfile() {
             setLoading(false);
             setTimeout(() => navigate('/'), 2000);
         });
-    }, [navigate]);
+    }, [navigate, token]);
 
     const handleProfileUpdated = (updatedPerfil) => {
         setPerfil(updatedPerfil);

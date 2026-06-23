@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import '../css/styles.css';
 
@@ -7,9 +7,9 @@ function ManageRatings() {
     const [loading, setLoading] = useState(true);
     const token = localStorage.getItem('authToken');
 
-    const getAuthHeader = () => ({
+    const getAuthHeader = useCallback(() => ({
         'Authorization': `Token ${token}`
-    });
+    }), [token]);
 
    useEffect(() => {
        axios.get('http://127.0.0.1:8000/MusicApp/api/avaliacoes/',
@@ -22,7 +22,7 @@ function ManageRatings() {
                console.error(err);
                setLoading(false);
            });
-   }, []);
+   }, [getAuthHeader]);
 
     const handleDeleteAvaliacao = async (avaliacaoId) => {
         if (window.confirm('Delete this rating?')) {
